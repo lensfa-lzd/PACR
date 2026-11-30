@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PACR · Physics-Aware Constraint Regularization</title>
+  <meta name="description" content="Physics-aware regularization for executable driving plans. Compare planned and executed trajectories across four vehicle platforms on Bench2Drive-PACR.">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="cases.js"></script>
+</head>
+<body>
+<header><div class="wrap bar"><a class="mark" href="#top">PACR</a><nav aria-label="Page sections"><a href="#method">Method</a><a href="#benchmark">Benchmark</a><a href="#results">Results</a><a href="#citation">Cite</a></nav></div></header>
+<main id="top">
+  <div class="wrap hero">
+    <div class="intro">
+      <h1><strong>PACR</strong>Physics-Aware Constraint Regularization for Bridging the Planning-to-Execution Gap in End-to-End Autonomous Driving</h1>
+      <ul class="actions" aria-label="Upcoming releases">
+        <li>Paper · arXiv<small>Coming soon</small></li>
+        <li>PACR · GitHub<small>Coming soon</small></li>
+        <li>Benchmark · GitHub<small>Coming soon</small></li>
+      </ul>
+    </div>
+    <div class="credits">
+      <p class="authors">Zhuding Liang<sup>1</sup>, Tianyi Yan<sup>1,*</sup>, Xingtai Gui<sup>1</sup>, Jikai Wang<sup>2</sup>, Jiahao Gong<sup>2</sup>, Feiyang Tan<sup>3</sup>, Cheng-zhong Xu<sup>1</sup>, Jianbing Shen<sup>1,†</sup></p>
+      <p><sup>1</sup> State Key Laboratory of Internet of Things for Smart City, University of Macau<br><sup>2</sup> Afari Intelligent Drive &nbsp; <sup>3</sup> Megvii Technology Inc.</p>
+      <p>* Project Lead &nbsp; † Corresponding author · <a href="mailto:jianbingshen@um.edu.mo">jianbingshen@um.edu.mo</a></p>
+    </div>
+    <section class="viewer" aria-labelledby="case-title">
+      <div class="viewer-head"><div class="eyebrow">Bench2Drive-PACR</div><h2 id="case-title">Closed-loop cases</h2></div>
+      <fieldset id="choices" hidden><legend class="sr">Choose a vehicle platform</legend></fieldset>
+      <div class="case-body" aria-live="polite">
+        <h3 id="condition">Micro · Light rain at dusk</h3>
+        <div class="pair">
+          <figure><figcaption>Baseline</figcaption><img id="baseline" src="assets/micro-baseline.webp" alt="Baseline micro car overshooting the turn at 2 seconds"></figure>
+          <figure><figcaption>+ PACR</figcaption><img id="pacr" src="assets/micro-pacr.webp" alt="PACR micro car entering the lane at 2 seconds"></figure>
+        </div>
+        <p id="observation">At 2 s, the baseline has overshot the left turn. With PACR, the short-wheelbase car follows a gentler curve into the lane.</p>
+        <div class="case-foot"><span>Dashed · planned<br>Cyan · executed</span><a id="sequence" href="assets/micro-sequence.png" target="_blank" rel="noopener">See full sequence ↗</a></div>
+      </div>
+    </section>
+  </div>
+  <section id="teaser" class="wrap teaser" aria-labelledby="teaser-heading">
+    <div>
+      <h2 id="teaser-heading">One turn, two vehicles</h2>
+      <p>Follow the dashed line in Figure 1a. The passenger car tracks the planned turn, while the van runs wide onto the shoulder. Both received the same trajectory.</p>
+      <p>Figure 1b shows how the gap affects DiffAD across vehicles and road conditions. Figure 1c shows where PACR intervenes during training.</p>
+    </div>
+    <figure>
+      <a href="assets/teaser.png" target="_blank" rel="noopener">
+        <img src="assets/teaser.png" width="2000" height="1469" loading="lazy" alt="Paper teaser showing the planned and executed turns of a passenger car and van, DiffAD results across three driving conditions, and the PACR training objective.">
+        <span>Figure 1 · Open full-size teaser ↗</span>
+      </a>
+    </figure>
+  </section>
+  <section id="method" class="band"><div class="wrap">
+    <h2>From waypoints to physical limits</h2>
+    <p class="lead">A turn that a sedan can follow on dry pavement may ask too much of its tires in the rain. PACR reconstructs acceleration, jerk, steering angle and steering rate from planned waypoints and compares each demand with the available vehicle–road capability.</p>
+    <figure class="plate"><a href="assets/method.webp"><img loading="lazy" src="assets/method.webp" alt="PACR framework showing waypoint interpolation, dry and wet friction envelopes, per-channel demand ratios and the training loss"></a><figcaption>A normalized demand of ρ = 1 reaches the capability limit. Only samples above the boundary contribute to the regularizer.</figcaption></figure>
+    <div id="pacr-code" class="resource"><div><h3>PACR code</h3><p>Apply the training loss to predicted (x, y) waypoints using the passenger vehicle and dry-road anchor. Supply your planner’s waypoint timestamps in seconds.</p><small>Public code release coming soon.</small></div>
+    <pre><code>from physics_aware_ad import demand_envelope_loss, resolve_anchor
+
+envelope, vehicle = resolve_anchor("passenger", "dry")
+loss_pacr = demand_envelope_loss(
+    waypoints[..., :2], envelope, vehicle, t_nodes=t_nodes
+).mean()
+loss = loss_task + lambda_pacr * loss_pacr</code></pre></div>
+  </div></section>
+  <section id="benchmark" class="wrap section">
+    <h2>Bench2Drive-PACR</h2>
+    <p class="lead">The same controller drives 220 interactive routes on each of four CARLA vehicle platforms, giving 880 closed-loop episodes per model. Rain changes tire friction for the ego vehicle and surrounding traffic. Across five weather conditions, the friction multiplier falls from 1.00 to 0.35.</p>
+    <figure class="plate"><a href="assets/benchmark.webp"><img loading="lazy" src="assets/benchmark.webp" alt="Benchmark configuration showing the four vehicles, weather-dependent friction, route counts and execution metrics"></a></figure>
+    <div id="benchmark-code" class="resource"><div><h3>Benchmark code</h3><p>Select a vehicle profile and enable weather-coupled tire friction. Record the active physics configuration with each route, then measure physical violations, controller saturation and tracking residuals.</p><small>Public code release coming soon.</small></div><div class="config"><b>Evaluation settings</b><dl><dt>Vehicle profile</dt><dd><code>EGO_VEHICLE_PROFILE</code></dd><dt>Road friction</dt><dd><code>RAIN_FRICTION_ENABLE=1</code> and <code>enable: true</code> in the selected YAML</dd></dl></div></div>
+  </section>
+  <section id="results" class="band"><div class="wrap"><h2>Selected results</h2>
+    <div class="tables"><div><h3>Bench2Drive-PACR</h3><p>VAD · Micro · 220 routes</p><table><thead><tr><th>Metric</th><th>Baseline</th><th>+ PACR</th></tr></thead><tbody><tr><th>Driving score ↑</th><td>38.95</td><td>49.75</td></tr><tr><th>Success rate (%) ↑</th><td>15.0</td><td>20.9</td></tr><tr><th>Physical violation rate (%) ↓</th><td>26.0</td><td>9.7</td></tr><tr><th>Controller saturation rate (%) ↓</th><td>82</td><td>83</td></tr><tr><th>Tracking residual (m) ↓</th><td>0.71</td><td>0.66</td></tr></tbody></table></div>
+    <div><h3>NAVSIM-v2</h3><p>DrivoR · navhard-two-stage</p><table><thead><tr><th>Metric</th><th>Baseline</th><th>+ PACR</th></tr></thead><tbody><tr><th>EPDMS ↑</th><td>46.91</td><td>49.30</td></tr><tr><th>Physical violation rate (%) ↓</th><td>43.9</td><td>35.3</td></tr><tr><th>Tracking residual (m) ↓</th><td>0.23</td><td>0.18</td></tr></tbody></table></div></div>
+    <p>Full paper on arXiv · Coming soon</p>
+  </div></section>
+  <section id="citation" class="wrap section"><h2>Citation</h2>
+    <pre><code>@misc{liang2026pacr,
+  title  = {{PACR}: Physics-Aware Constraint Regularization for Bridging
+            the Planning-to-Execution Gap in End-to-End Autonomous Driving},
+  author = {Liang, Zhuding and Yan, Tianyi and Gui, Xingtai and Wang, Jikai
+            and Gong, Jiahao and Tan, Feiyang and Xu, Cheng-zhong and Shen, Jianbing},
+  year   = {2026}
+}</code></pre>
+  </section>
+</main>
+</body></html>
