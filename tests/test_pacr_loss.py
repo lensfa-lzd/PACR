@@ -22,3 +22,13 @@ def test_oscillating_trajectory_has_positive_loss_and_gradient():
     loss.backward()
     assert xy.grad.isfinite().all()
     assert xy.grad.abs().sum() > 0
+
+
+def test_constant_acceleration_matches_envelope_penalty():
+    from pacr import pacr_loss
+
+    t = torch.arange(1, 7, dtype=torch.float64) * 0.5
+    xy = torch.stack((2.5 * t.square(), torch.zeros_like(t)), dim=-1)
+    # Constant 5 m/s² demand against the passenger drive cap (0.35 g).
+    expected = ((5 / (0.35 * 9.81)) ** 2 + 1e-12) ** 0.5 - 1
+    torch.testing.assert_close(pacr_loss(xy), xy.new_tensor(expected**2))
