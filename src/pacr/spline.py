@@ -142,7 +142,7 @@ class DifferentiableCubicSpline:
         t = t_sample.to(self._dtype).to(self._t_nodes.device)
         xp, xpp, xppp = self._eval_derivs(self._x_flat, self._mx, t)
         yp, ypp, yppp = self._eval_derivs(self._y_flat, self._my, t)
-        shape = (*self._lead_shape, -1)
+        shape = (*self._lead_shape, t.numel())
         return tuple(
             v.reshape(shape).to(self._orig_dtype)
             for v in (xp, yp, xpp, ypp, xppp, yppp)

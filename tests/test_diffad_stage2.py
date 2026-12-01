@@ -67,6 +67,10 @@ def test_real_stage2_step(recipe, tmp_path):
         losses = log.call_args.args[0]
         assert torch.isfinite(losses["loss"])
         assert ("pacr_loss" in losses) == (recipe == "stage2_fm_pacr")
+        expected = losses["mse"].mean() + losses["parse_loss"]
+        if "pacr_loss" in losses:
+            expected = expected + losses["pacr_loss"]
+        torch.testing.assert_close(losses["loss"], expected)
         torch.testing.assert_close(frozen, before_frozen, rtol=0, atol=0)
         assert not torch.equal(head, before_head)
         print("peak allocated GiB", torch.cuda.max_memory_allocated() / (1024**3))
