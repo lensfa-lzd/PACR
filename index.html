@@ -14,10 +14,11 @@
   <div class="wrap hero">
     <div class="intro">
       <h1><strong>PACR</strong>Physics-Aware Constraint Regularization for Bridging the Planning-to-Execution Gap in End-to-End Autonomous Driving</h1>
-      <ul class="actions" aria-label="Upcoming releases">
-        <li>Paper · arXiv<small>Coming soon</small></li>
-        <li>PACR · GitHub<small>Coming soon</small></li>
-        <li>Benchmark · GitHub<small>Coming soon</small></li>
+      <ul class="actions" aria-label="Project resources">
+        <li><a href="https://github.com/lensfa-lzd/PACR">PACR · GitHub<small>Training code</small></a></li>
+        <li><a href="https://huggingface.co/lensfa/PACR">DiffAD weights<small>Hugging Face</small></a></li>
+        <li><span>Paper · arXiv<small>Coming soon</small></span></li>
+        <li><span>Benchmark · GitHub<small>Coming soon</small></span></li>
       </ul>
     </div>
     <div class="credits">
@@ -56,20 +57,19 @@
     <h2>From waypoints to physical limits</h2>
     <p class="lead">A turn that a sedan can follow on dry pavement may ask too much of its tires in the rain. PACR reconstructs acceleration, jerk, steering angle and steering rate from planned waypoints and compares each demand with the available vehicle–road capability.</p>
     <figure class="plate"><a href="assets/method.webp"><img loading="lazy" src="assets/method.webp" alt="PACR framework showing waypoint interpolation, dry and wet friction envelopes, per-channel demand ratios and the training loss"></a><figcaption>A normalized demand of ρ = 1 reaches the capability limit. Only samples above the boundary contribute to the regularizer.</figcaption></figure>
-    <div id="pacr-code" class="resource"><div><h3>PACR code</h3><p>Apply the training loss to predicted (x, y) waypoints using the passenger vehicle and dry-road anchor. Supply your planner’s waypoint timestamps in seconds.</p><small>Public code release coming soon.</small></div>
-    <pre><code>from physics_aware_ad import demand_envelope_loss, resolve_anchor
+    <div id="pacr-code" class="resource"><div><h3>PACR code</h3><p>Pass future ego-frame waypoints in meters, starting after the current pose. The DiffAD Stage 2 recipe uses six points at 0.5-second intervals with the passenger vehicle on dry pavement.</p><a href="https://github.com/lensfa-lzd/PACR#train">Train DiffAD with PACR</a></div>
+    <pre><code>from pacr import pacr_loss
 
-envelope, vehicle = resolve_anchor("passenger", "dry")
-loss_pacr = demand_envelope_loss(
-    waypoints[..., :2], envelope, vehicle, t_nodes=t_nodes
-).mean()
-loss = loss_task + lambda_pacr * loss_pacr</code></pre></div>
+loss = loss_task + lambda_pacr * pacr_loss(
+    future_xy, vehicle="passenger", road="dry",
+    first_t=0.5, dt=0.5,
+).mean()</code></pre></div>
   </div></section>
   <section id="benchmark" class="wrap section">
     <h2>Bench2Drive-PACR</h2>
     <p class="lead">The same controller drives 220 interactive routes on each of four CARLA vehicle platforms, giving 880 closed-loop episodes per model. Rain changes tire friction for the ego vehicle and surrounding traffic. Across five weather conditions, the friction multiplier falls from 1.00 to 0.35.</p>
     <figure class="plate"><a href="assets/benchmark.webp"><img loading="lazy" src="assets/benchmark.webp" alt="Benchmark configuration showing the four vehicles, weather-dependent friction, route counts and execution metrics"></a></figure>
-    <div id="benchmark-code" class="resource"><div><h3>Benchmark code</h3><p>Select a vehicle profile and enable weather-coupled tire friction. Record the active physics configuration with each route, then measure physical violations, controller saturation and tracking residuals.</p><small>Public code release coming soon.</small></div><div class="config"><b>Evaluation settings</b><dl><dt>Vehicle profile</dt><dd><code>EGO_VEHICLE_PROFILE</code></dd><dt>Road friction</dt><dd><code>RAIN_FRICTION_ENABLE=1</code> and <code>enable: true</code> in the selected YAML</dd></dl></div></div>
+    <div id="benchmark-code" class="resource"><div><h3>Benchmark code</h3><p>The planned release supports four vehicle profiles, weather-dependent tire friction and closed-loop evaluation of DiffAD checkpoints with official Bench2Drive metrics.</p><small>Public code release coming soon.</small></div><div class="config"><b>Evaluation settings</b><dl><dt>Vehicle profile</dt><dd><code>EGO_VEHICLE_PROFILE</code></dd><dt>Road friction</dt><dd><code>RAIN_FRICTION_ENABLE=1</code> and <code>enable: true</code> in the selected YAML</dd></dl></div></div>
   </section>
   <section id="results" class="band"><div class="wrap"><h2>Selected results</h2>
     <div class="tables"><div><h3>Bench2Drive-PACR</h3><p>VAD · Micro · 220 routes</p><table><thead><tr><th>Metric</th><th>Baseline</th><th>+ PACR</th></tr></thead><tbody><tr><th>Driving score ↑</th><td>38.95</td><td>49.75</td></tr><tr><th>Success rate (%) ↑</th><td>15.0</td><td>20.9</td></tr><tr><th>Physical violation rate (%) ↓</th><td>26.0</td><td>9.7</td></tr><tr><th>Controller saturation rate (%) ↓</th><td>82</td><td>83</td></tr><tr><th>Tracking residual (m) ↓</th><td>0.71</td><td>0.66</td></tr></tbody></table></div>
