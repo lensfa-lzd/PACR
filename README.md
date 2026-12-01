@@ -127,10 +127,10 @@ Training writes the effective configuration, logs, TensorBoard events and `step_
 
 | Checkpoint | Inference configuration | Download | SHA-256 |
 |---|---|---|---|
-| DiffAD | [carla_fm.yaml](configs/diffad/carla_fm.yaml) | Pending | `c81a62b373a490e996b84aa80532c0828bc6c9c421a3f15ae9ba718d54f6fc3d` |
-| DiffAD + PACR | [carla_fm.yaml](configs/diffad/carla_fm.yaml) | Pending | `e8c6253ffdb3b3079f13599dc90778211662fb03deddb49d76cc4a7adfb655af` |
+| DiffAD | [carla_fm.yaml](configs/diffad/carla_fm.yaml) | [diffad-fm.pt](https://huggingface.co/lensfa/PACR/resolve/f93e114e40f3a6581cfb979064fb8a7ed0c3fc1d/DiffAD/diffad-fm.pt) | `c81a62b373a490e996b84aa80532c0828bc6c9c421a3f15ae9ba718d54f6fc3d` |
+| DiffAD + PACR | [carla_fm.yaml](configs/diffad/carla_fm.yaml) | [diffad-fm-pacr.pt](https://huggingface.co/lensfa/PACR/resolve/f93e114e40f3a6581cfb979064fb8a7ed0c3fc1d/DiffAD/diffad-fm-pacr.pt) | `e8c6253ffdb3b3079f13599dc90778211662fb03deddb49d76cc4a7adfb655af` |
 
-Both files contain a `model` state dictionary and use four FM sampling steps. For closed-loop evaluation, use the matching configuration with [Bench2Drive-PACR](https://github.com/lensfa-lzd/Bench2Drive-PACR).
+Both checkpoints are released under the [Apache License 2.0](https://huggingface.co/lensfa/PACR/blob/f93e114e40f3a6581cfb979064fb8a7ed0c3fc1d/DiffAD/LICENSE) and contain a `model` state dictionary for four-step FM sampling. For closed-loop evaluation, use the matching configuration with [Bench2Drive-PACR](https://github.com/lensfa-lzd/Bench2Drive-PACR).
 
 ## Verification
 
