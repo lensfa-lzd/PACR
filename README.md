@@ -138,5 +138,5 @@ Install the test extra and run `python -m pytest -q tests/test_pacr_loss.py` for
 For a real GPU optimization step, set `PACR_STAGE2_CONFIGS` to the directory with both data-ready Stage 2 recipe files and `PACR_PERCEPTION_CKPT` to the initialization checkpoint. Run:
 
 ```bash
-torchrun --standalone --nproc_per_node=1 --module pytest -q -s tests/test_diffad_stage2.py -k real_stage2_step
+python -m pytest -q -s tests/test_diffad_stage2.py -k real_stage2_step
 ```
