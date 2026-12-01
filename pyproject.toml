@@ -7,6 +7,7 @@ name = "pacr"
 version = "0.1.0"
 description = "Physics-Aware Constraint Regularization for trajectory planning"
 readme = "README.md"
+license = {text = "Apache-2.0"}
 requires-python = ">=3.8"
 dependencies = ["torch>=2.4.1"]
 

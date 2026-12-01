@@ -50,6 +50,7 @@ configs/diffad/
   carla_fm.yaml                  Shared four-step FM inference configuration
 tests/                           Loss, checkpoint and Stage 2 acceptance tests
 pyproject.toml                   Core package and test dependencies
+LICENSE                          Apache License 2.0 for original PACR code
 THIRD_PARTY_NOTICES.md           Third-party sources, changes and licenses
 ```
 
@@ -140,3 +141,7 @@ For a real GPU optimization step, set `PACR_STAGE2_CONFIGS` to the directory wit
 ```bash
 python -m pytest -q -s tests/test_diffad_stage2.py -k real_stage2_step
 ```
+
+## License
+
+Original PACR code, including the standalone Python package in `src/pacr/`, is licensed under the [Apache License 2.0](LICENSE). The integrated DiffAD code and its third-party components carry their respective upstream terms. See the [third-party notices](THIRD_PARTY_NOTICES.md).
