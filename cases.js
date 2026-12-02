@@ -1,29 +1,136 @@
 const cases = {
-  micro: ["Micro", "Light rain at dusk", "At 2 s, the baseline has overshot the left turn. With PACR, the short-wheelbase car follows a gentler curve into the lane.", "overshooting the turn", "entering the lane", 2],
-  passenger: ["Passenger", "Clear morning", "At 2 s, the baseline sedan has drifted across the centerline. With PACR, the executed trajectory stays in the intended lane.", "crossing the centerline", "remaining in its lane", 2],
-  performance: ["Performance", "Light rain at dusk", "At 4 s, the baseline has steered back toward the curb after overshooting the turn. With PACR, the car tracks the planned lane entry.", "veering toward the curb", "tracking its lane entry", 4],
-  van: ["Van", "Heavy rain at night", "At 4 s, the baseline van has skidded into the left barrier. With PACR, a more gradual lane change keeps the van on course.", "skidding into the barrier", "completing a gradual lane change", 4]
+  micro: {
+    name: "Micro",
+    weather: "Light rain at dusk",
+    observation:
+      "As the short-wheelbase car enters the left turn, the baseline overshoots toward the left curb. With PACR, the gentler plan stays within vehicle dynamics for a smooth lane entry.",
+    alt: "Synchronized closed-loop clip comparing baseline micro car overshooting the left turn into the curb against PACR entering the lane smoothly"
+  },
+  passenger: {
+    name: "Passenger",
+    weather: "Clear morning",
+    observation:
+      "Passing oncoming traffic, the baseline sedan drifts across the centerline and sideswipes the next car. With PACR, smoother plans keep the executed path safely inside its lane.",
+    alt: "Synchronized closed-loop clip comparing baseline passenger sedan drifting across the centerline into oncoming traffic against PACR staying in its lane"
+  },
+  performance: {
+    name: "Performance",
+    weather: "Light rain at dusk",
+    observation:
+      "Through the wet intersection turn, the baseline overshoots left and oscillates into an oncoming car. With PACR, tight plan-to-execution alignment carries the coupe cleanly into the lane.",
+    alt: "Synchronized closed-loop clip comparing baseline performance coupe overshooting the wet turn and colliding against PACR tracking the lane entry cleanly"
+  },
+  van: {
+    name: "Van",
+    weather: "Heavy rain at night",
+    observation:
+      "During a lane change on rain-slicked asphalt, the heavy baseline van loses traction and skids into the left barrier. With PACR, a gentler trajectory stays within tire grip limits.",
+    alt: "Synchronized closed-loop clip comparing baseline van skidding into the left barrier in heavy rain against PACR completing a controlled lane change"
+  }
 };
 
-const choices = document.querySelector("#choices");
-for (const [key, [name, weather, observation, before, after, seconds]] of Object.entries(cases)) {
-  const label = document.createElement("label");
-  const radio = document.createElement("input");
-  radio.type = "radio";
-  radio.name = "platform";
-  radio.value = key;
-  radio.checked = key === "micro";
-  label.append(radio, name);
-  choices.append(label);
-  radio.addEventListener("change", () => {
-    document.querySelector("#condition").textContent = name + " · " + weather;
-    document.querySelector("#observation").textContent = observation;
-    document.querySelector("#sequence").href = "assets/" + key + "-sequence.png";
-    for (const [variant, description] of [["baseline", before], ["pacr", after]]) {
-      const img = document.getElementById(variant);
-      img.src = "assets/" + key + "-" + variant + ".webp";
-      img.alt = name + " " + description + " at " + seconds + " seconds";
+const LEGEND_OVERLAY = "Dashed · planned<br>Cyan · executed";
+const LEGEND_CLEAN = "Clean camera view<br>Enable Trajectory to compare plans";
+
+function initCaseViewer(doc, ImageCtor) {
+  const choices = doc.querySelector("#choices");
+  const overlayWrap = doc.getElementById("overlay-wrap");
+  const overlayToggle = doc.getElementById("overlay-toggle");
+  const condition = doc.querySelector("#condition");
+  const observation = doc.querySelector("#observation");
+  const sequence = doc.querySelector("#sequence");
+  const legend = doc.getElementById("legend");
+  const stage = doc.querySelector(".compare-stage");
+  const img = doc.getElementById("case-anim");
+
+  if (!choices || !img) return;
+
+  let currentKey = "micro";
+  let showOverlay = overlayToggle ? !!overlayToggle.checked : true;
+  let requestId = 0;
+
+  function applySelection(preload) {
+    const item = cases[currentKey];
+    if (!item) return;
+
+    const mode = showOverlay ? "overlay" : "clean";
+    const nextSrc = "assets/" + currentKey + "-" + mode + ".webp";
+    const nextAlt = item.alt + (showOverlay ? " with trajectory overlays" : " without trajectory overlays");
+
+    if (condition) condition.textContent = item.name + " · " + item.weather;
+    if (observation) observation.textContent = item.observation;
+    if (sequence) sequence.href = "assets/" + currentKey + "-sequence.png";
+    if (legend) {
+      legend.classList.toggle("is-clean", !showOverlay);
+      legend.innerHTML = showOverlay ? LEGEND_OVERLAY : LEGEND_CLEAN;
     }
-  });
+
+    if (!preload || img.src === nextSrc) {
+      img.alt = nextAlt;
+      return;
+    }
+
+    const req = ++requestId;
+    if (stage) stage.classList.add("is-loading");
+
+    const loader = new ImageCtor();
+    const finish = () => {
+      if (req !== requestId) return;
+      img.src = nextSrc;
+      img.alt = nextAlt;
+      if (stage) stage.classList.remove("is-loading");
+    };
+    const onFail = () => {
+      if (req !== requestId) return;
+      if (loader.complete && loader.naturalWidth > 0) {
+        finish();
+      } else if (stage) {
+        stage.classList.remove("is-loading");
+      }
+    };
+
+    if (typeof loader.decode === "function") {
+      loader.src = nextSrc;
+      loader.decode().then(finish, onFail);
+    } else {
+      loader.onload = finish;
+      loader.onerror = onFail;
+      loader.src = nextSrc;
+    }
+  }
+
+  for (const [key, item] of Object.entries(cases)) {
+    const label = doc.createElement("label");
+    const radio = doc.createElement("input");
+    radio.type = "radio";
+    radio.name = "platform";
+    radio.value = key;
+    radio.checked = key === currentKey;
+    label.append(radio, item.name);
+    choices.append(label);
+    radio.addEventListener("change", () => {
+      if (!radio.checked) return;
+      currentKey = key;
+      applySelection(true);
+    });
+  }
+
+  if (overlayToggle) {
+    overlayToggle.addEventListener("change", () => {
+      showOverlay = !!overlayToggle.checked;
+      applySelection(true);
+    });
+  }
+
+  choices.hidden = false;
+  if (overlayWrap) overlayWrap.hidden = false;
+  applySelection(false);
 }
-choices.hidden = false;
+
+if (typeof document !== "undefined") {
+  initCaseViewer(document, Image);
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { cases, initCaseViewer };
+}

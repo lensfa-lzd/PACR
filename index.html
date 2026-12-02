@@ -28,15 +28,20 @@
     </div>
     <section class="viewer" aria-labelledby="case-title">
       <div class="viewer-head"><div class="eyebrow">Bench2Drive-PACR</div><h2 id="case-title">Closed-loop cases</h2></div>
-      <fieldset id="choices" hidden><legend class="sr">Choose a vehicle platform</legend></fieldset>
+      <div class="viewer-controls">
+        <fieldset id="choices" hidden><legend class="sr">Choose a vehicle platform</legend></fieldset>
+        <label class="toggle" id="overlay-wrap" hidden><input type="checkbox" id="overlay-toggle" role="switch" checked><span class="toggle-track" aria-hidden="true"></span><span class="toggle-label">Trajectory</span></label>
+      </div>
       <div class="case-body" aria-live="polite">
         <h3 id="condition">Micro · Light rain at dusk</h3>
-        <div class="pair">
-          <figure><figcaption>Baseline</figcaption><img id="baseline" src="assets/micro-baseline.webp" alt="Baseline micro car overshooting the turn at 2 seconds"></figure>
-          <figure><figcaption>+ PACR</figcaption><img id="pacr" src="assets/micro-pacr.webp" alt="PACR micro car entering the lane at 2 seconds"></figure>
+        <div class="compare">
+          <div class="compare-head"><span>Baseline</span><span>+ PACR</span></div>
+          <div class="compare-stage">
+            <img id="case-anim" src="assets/micro-overlay.webp" width="772" height="216" alt="Synchronized closed-loop clip comparing baseline micro car overshooting the left turn into the curb against PACR entering the lane smoothly">
+          </div>
         </div>
-        <p id="observation">At 2 s, the baseline has overshot the left turn. With PACR, the short-wheelbase car follows a gentler curve into the lane.</p>
-        <div class="case-foot"><span>Dashed · planned<br>Cyan · executed</span><a id="sequence" href="assets/micro-sequence.png" target="_blank" rel="noopener">See full sequence ↗</a></div>
+        <p id="observation">As the short-wheelbase car enters the left turn, the baseline overshoots toward the left curb. With PACR, the gentler plan stays within vehicle dynamics for a smooth lane entry.</p>
+        <div class="case-foot"><span id="legend">Dashed · planned<br>Cyan · executed</span><a id="sequence" href="assets/micro-sequence.png" target="_blank" rel="noopener">See full sequence ↗</a></div>
       </div>
     </section>
   </div>
