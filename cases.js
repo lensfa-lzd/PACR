@@ -65,12 +65,14 @@ function initCaseViewer(doc, ImageCtor) {
       legend.innerHTML = showOverlay ? LEGEND_OVERLAY : LEGEND_CLEAN;
     }
 
-    if (!preload || img.src === nextSrc) {
+    const req = ++requestId;
+    const currentSrc = typeof img.getAttribute === "function" ? img.getAttribute("src") : img.src;
+    if (!preload || currentSrc === nextSrc) {
       img.alt = nextAlt;
+      if (stage) stage.classList.remove("is-loading");
       return;
     }
 
-    const req = ++requestId;
     if (stage) stage.classList.add("is-loading");
 
     const loader = new ImageCtor();

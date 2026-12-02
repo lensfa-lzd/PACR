@@ -71,35 +71,70 @@ function initPageMotion(win, doc) {
     }
   }
 
-  // 2. Active nav section highlight
-  if (hasIO) {
-    const links = Array.from(doc.querySelectorAll('header nav a[href^="#"]'));
-    const linkById = new Map();
-    for (const link of links) {
-      const href = link.getAttribute("href") || "";
-      const id = href.slice(1);
-      const section = id ? doc.getElementById(id) : null;
-      if (section) linkById.set(section, link);
+  // 2. Active nav section highlight (handles bottom #citation & clears above #method)
+  const links = Array.from(doc.querySelectorAll('header nav a[href^="#"]'));
+  const navEntries = [];
+  for (const link of links) {
+    const href = link.getAttribute("href") || "";
+    const id = href.slice(1);
+    const section = id ? doc.getElementById(id) : null;
+    if (section) navEntries.push({ section, link });
+  }
+  if (navEntries.length > 0) {
+    const setActiveLink = (activeLink) => {
+      for (const { link } of navEntries) {
+        if (link === activeLink) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      }
+    };
+    const updateActiveNav = () => {
+      const vh = win.innerHeight || 900;
+      const docEl = doc.documentElement;
+      const scrollHeight = docEl && typeof docEl.scrollHeight === "number" ? docEl.scrollHeight : 0;
+      const scrollY = typeof win.scrollY === "number" ? win.scrollY : 0;
+
+      if (scrollHeight > 0 && scrollY > 0 && scrollY + vh >= scrollHeight - 4) {
+        setActiveLink(navEntries[navEntries.length - 1].link);
+        return;
+      }
+
+      const cutoff = vh * 0.38;
+      let active = null;
+      for (const entry of navEntries) {
+        if (typeof entry.section.getBoundingClientRect !== "function") continue;
+        if (entry.section.getBoundingClientRect().top <= cutoff) {
+          active = entry.link;
+        }
+      }
+      setActiveLink(active);
+    };
+
+    let rafPending = false;
+    const scheduleUpdate = () => {
+      if (typeof win.requestAnimationFrame === "function") {
+        if (rafPending) return;
+        rafPending = true;
+        win.requestAnimationFrame(() => {
+          rafPending = false;
+          updateActiveNav();
+        });
+      } else {
+        updateActiveNav();
+      }
+    };
+
+    if (typeof win.addEventListener === "function") {
+      win.addEventListener("scroll", scheduleUpdate, { passive: true });
+      win.addEventListener("resize", scheduleUpdate, { passive: true });
+      win.addEventListener("hashchange", updateActiveNav);
     }
-    if (linkById.size > 0) {
-      const navObs = new win.IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (!entry.isIntersecting) continue;
-            const active = linkById.get(entry.target);
-            if (!active) continue;
-            for (const link of links) {
-              if (link === active) link.setAttribute("aria-current", "location");
-              else link.removeAttribute("aria-current");
-            }
-          }
-        },
-        { rootMargin: "-22% 0px -60% 0px", threshold: 0 }
-      );
-      for (const section of linkById.keys()) {
+    if (hasIO) {
+      const navObs = new win.IntersectionObserver(updateActiveNav, { threshold: [0, 0.2] });
+      for (const { section } of navEntries) {
         navObs.observe(section);
       }
     }
+    updateActiveNav();
   }
 
   // 3. One-click copy buttons on code & BibTeX blocks
