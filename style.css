@@ -23,3 +23,98 @@
 @media (max-width: 800px) {
   .teaser { grid-template-columns: 1fr; gap: 8px; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(250, 251, 246, .92);
+  backdrop-filter: blur(8px);
+}
+#method, #benchmark, #results, #citation { scroll-margin-top: 72px; }
+
+nav a {
+  position: relative;
+  padding-block: 4px;
+  transition: color .16s ease;
+}
+nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--teal);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .22s ease;
+}
+nav a:hover::after,
+nav a[aria-current="location"]::after { transform: scaleX(1); }
+nav a[aria-current="location"] { color: var(--teal); font-weight: 600; }
+
+.actions a {
+  transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease;
+}
+.actions a:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(21, 108, 102, .2);
+}
+.actions a:active { transform: translateY(0); }
+
+.teaser figure img,
+.plate img {
+  transition: box-shadow .22s ease, border-color .22s ease, transform .22s ease;
+}
+.teaser figure a:hover img,
+.plate a:hover img {
+  border-color: #8fb2a8;
+  box-shadow: 0 8px 24px rgba(24, 47, 51, .09);
+  transform: translateY(-1px);
+}
+tbody tr { transition: background-color .14s ease; }
+tbody tr:hover { background: rgba(21, 108, 102, .05); }
+
+.code-wrap { position: relative; min-width: 0; }
+#citation .code-wrap { margin-top: 20px; }
+#citation .code-wrap pre { margin-top: 0; }
+.code-wrap pre { padding-right: 78px; }
+.copy-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  cursor: pointer;
+  border: 1px solid #486b6d;
+  background: #224448;
+  color: #e4f5e9;
+  font: 600 .74rem/1 monospace;
+  padding: 6px 10px;
+  border-radius: 5px;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+}
+.copy-btn:hover { background: #2c575c; border-color: #8fb8b3; }
+.copy-btn:focus-visible { outline: 3px solid #db8a36; outline-offset: 2px; }
+.copy-btn[data-state="copied"] { background: #cef0d5; border-color: #cef0d5; color: #183638; }
+.copy-btn[data-state="error"] { background: #5a2b2b; border-color: #c27c7c; color: #fff; }
+
+html.js-motion .reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity .48s cubic-bezier(.22, 1, .36, 1), transform .48s cubic-bezier(.22, 1, .36, 1);
+}
+html.js-motion .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  html.js-motion .reveal { opacity: 1; transform: none; transition: none; }
+  .compare-stage.is-loading::after { animation: none; }
+  *, *::before, *::after { transition-duration: .01ms !important; }
+}
