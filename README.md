@@ -4,7 +4,7 @@
 
 PACR penalizes predicted trajectories whose physical demands exceed the capabilities of the vehicle and road. This repository provides the differentiable PyTorch loss and a DiffAD Flow Matching (FM) model with two complete Bench2Drive Stage 2 training recipes.
 
-[Project page](https://lensfa-lzd.github.io/PACR/) · [Bench2Drive-PACR closed-loop benchmark](https://github.com/lensfa-lzd/Bench2Drive-PACR)
+[Paper (arXiv:2612.03194)](https://arxiv.org/abs/2612.03194) · [Project page](https://lensfa-lzd.github.io/PACR/) · [Bench2Drive-PACR closed-loop benchmark](https://github.com/lensfa-lzd/Bench2Drive-PACR)
 
 ## Use PACR with a planner
 
@@ -140,6 +140,21 @@ For a real GPU optimization step, set `PACR_STAGE2_CONFIGS` to the directory wit
 
 ```bash
 python -m pytest -q -s tests/test_diffad_stage2.py -k real_stage2_step
+```
+
+## Citation
+
+```bibtex
+@misc{liang2026pacr,
+  title         = {{PACR}: Physics-Aware Constraint Regularization for Bridging
+                   the Planning-to-Execution Gap in End-to-End Autonomous Driving},
+  author        = {Liang, Zhuding and Yan, Tianyi and Gui, Xingtai and Wang, Jikai
+                   and Gong, Jiahao and Tan, Feiyang and Xu, Cheng-zhong and Shen, Jianbing},
+  year          = {2026},
+  eprint        = {2612.03194},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2612.03194}
+}
 ```
 
 ## License
