@@ -16,10 +16,10 @@
     <div class="intro">
       <h1><strong>PACR</strong>Physics-Aware Constraint Regularization for Bridging the Planning-to-Execution Gap in End-to-End Autonomous Driving</h1>
       <ul class="actions" aria-label="Project resources">
-        <li><a href="https://github.com/lensfa-lzd/PACR">PACR · GitHub<small>Training code</small></a></li>
-        <li><a href="https://github.com/lensfa-lzd/Bench2Drive-PACR">Benchmark · GitHub<small>Evaluation code</small></a></li>
-        <li><a href="https://huggingface.co/lensfa/PACR">DiffAD weights<small>Hugging Face</small></a></li>
-        <li><span>Paper · arXiv<small>Coming soon</small></span></li>
+        <li><a href="https://github.com/lensfa-lzd/PACR" target="_blank" rel="noopener noreferrer">PACR · GitHub<small>Training code</small></a></li>
+        <li><a href="https://github.com/lensfa-lzd/Bench2Drive-PACR" target="_blank" rel="noopener noreferrer">Benchmark · GitHub<small>Evaluation code</small></a></li>
+        <li><a href="https://huggingface.co/lensfa/PACR" target="_blank" rel="noopener noreferrer">DiffAD weights<small>Hugging Face</small></a></li>
+        <li><a href="https://arxiv.org/abs/2612.03194" target="_blank" rel="noopener noreferrer">Paper · arXiv<small>arXiv:2612.03194</small></a></li>
       </ul>
     </div>
     <div class="credits">
@@ -62,8 +62,8 @@
   <section id="method" class="band"><div class="wrap">
     <h2>From waypoints to physical limits</h2>
     <p class="lead">A turn that a sedan can follow on dry pavement may ask too much of its tires in the rain. PACR reconstructs acceleration, jerk, steering angle and steering rate from planned waypoints and compares each demand with the available vehicle–road capability.</p>
-    <figure class="plate"><a href="assets/method.webp"><img loading="lazy" src="assets/method.webp" alt="PACR framework showing waypoint interpolation, dry and wet friction envelopes, per-channel demand ratios and the training loss"></a><figcaption>A normalized demand of ρ = 1 reaches the capability limit. Only samples above the boundary contribute to the regularizer.</figcaption></figure>
-    <div id="pacr-code" class="resource"><div><h3>PACR code</h3><p>Pass future ego-frame waypoints in meters, starting after the current pose. The DiffAD Stage 2 recipe uses six points at 0.5-second intervals with the passenger vehicle on dry pavement.</p><a href="https://github.com/lensfa-lzd/PACR#train">Train DiffAD with PACR</a></div>
+    <figure class="plate"><a href="assets/method.webp" target="_blank" rel="noopener"><img loading="lazy" src="assets/method.webp" alt="PACR framework showing waypoint interpolation, dry and wet friction envelopes, per-channel demand ratios and the training loss"></a><figcaption>A normalized demand of ρ = 1 reaches the capability limit. Only samples above the boundary contribute to the regularizer.</figcaption></figure>
+    <div id="pacr-code" class="resource"><div><h3>PACR code</h3><p>Pass future ego-frame waypoints in meters, starting after the current pose. The DiffAD Stage 2 recipe uses six points at 0.5-second intervals with the passenger vehicle on dry pavement.</p><a href="https://github.com/lensfa-lzd/PACR#train" target="_blank" rel="noopener noreferrer">Train DiffAD with PACR</a></div>
     <pre><code>from pacr import pacr_loss
 
 loss = loss_task + lambda_pacr * pacr_loss(
@@ -74,11 +74,11 @@ loss = loss_task + lambda_pacr * pacr_loss(
   <section id="benchmark" class="wrap section">
     <h2>Bench2Drive-PACR</h2>
     <p class="lead">The same controller drives 220 interactive routes on each of four CARLA vehicle platforms, giving 880 closed-loop episodes per model. Rain changes tire friction for the ego vehicle and surrounding traffic. Across five weather conditions, the friction multiplier falls from 1.00 to 0.35.</p>
-    <figure class="plate"><a href="assets/benchmark.webp"><img loading="lazy" src="assets/benchmark.webp" alt="Benchmark configuration showing the four vehicles, weather-dependent friction, route counts and execution metrics"></a></figure>
+    <figure class="plate"><a href="assets/benchmark.webp" target="_blank" rel="noopener"><img loading="lazy" src="assets/benchmark.webp" alt="Benchmark configuration showing the four vehicles, weather-dependent friction, route counts and execution metrics"></a></figure>
     <div id="benchmark-code" class="resource">
       <div><h3>Benchmark code</h3>
         <p>Run DiffAD, DiffAD + PACR or your own Bench2Drive agent. The local GPU queue supports single-route runs and full evaluations with official Bench2Drive scoring.</p>
-        <a href="https://github.com/lensfa-lzd/Bench2Drive-PACR#evaluate-diffad">Evaluate DiffAD</a> · <a href="https://github.com/lensfa-lzd/Bench2Drive-PACR#evaluate-your-own-bench2drive-agent">Use your own agent</a>
+        <a href="https://github.com/lensfa-lzd/Bench2Drive-PACR#evaluate-diffad" target="_blank" rel="noopener noreferrer">Evaluate DiffAD</a> · <a href="https://github.com/lensfa-lzd/Bench2Drive-PACR#evaluate-your-own-bench2drive-agent" target="_blank" rel="noopener noreferrer">Use your own agent</a>
       </div>
       <div class="config"><b>Evaluation settings</b><dl>
         <dt>Vehicle profile</dt><dd>Set <code>--vehicle</code> to <code>micro</code>, <code>passenger</code>, <code>performance</code> or <code>van</code>.</dd>
@@ -89,15 +89,18 @@ loss = loss_task + lambda_pacr * pacr_loss(
   <section id="results" class="band"><div class="wrap"><h2>Selected results</h2>
     <div class="tables"><div><h3>Bench2Drive-PACR</h3><p>VAD · Micro · 220 routes</p><table><thead><tr><th>Metric</th><th>Baseline</th><th>+ PACR</th></tr></thead><tbody><tr><th>Driving score ↑</th><td>38.95</td><td>49.75</td></tr><tr><th>Success rate (%) ↑</th><td>15.0</td><td>20.9</td></tr><tr><th>Physical violation rate (%) ↓</th><td>26.0</td><td>9.7</td></tr><tr><th>Controller saturation rate (%) ↓</th><td>82</td><td>83</td></tr><tr><th>Tracking residual (m) ↓</th><td>0.71</td><td>0.66</td></tr></tbody></table></div>
     <div><h3>NAVSIM-v2</h3><p>DrivoR · navhard-two-stage</p><table><thead><tr><th>Metric</th><th>Baseline</th><th>+ PACR</th></tr></thead><tbody><tr><th>EPDMS ↑</th><td>46.91</td><td>49.30</td></tr><tr><th>Physical violation rate (%) ↓</th><td>43.9</td><td>35.3</td></tr><tr><th>Tracking residual (m) ↓</th><td>0.23</td><td>0.18</td></tr></tbody></table></div></div>
-    <p>Full paper on arXiv · Coming soon</p>
+    <p>Full paper on <a href="https://arxiv.org/abs/2612.03194" target="_blank" rel="noopener noreferrer">arXiv:2612.03194 ↗</a></p>
   </div></section>
   <section id="citation" class="wrap section"><h2>Citation</h2>
     <pre><code>@misc{liang2026pacr,
-  title  = {{PACR}: Physics-Aware Constraint Regularization for Bridging
-            the Planning-to-Execution Gap in End-to-End Autonomous Driving},
-  author = {Liang, Zhuding and Yan, Tianyi and Gui, Xingtai and Wang, Jikai
-            and Gong, Jiahao and Tan, Feiyang and Xu, Cheng-zhong and Shen, Jianbing},
-  year   = {2026}
+  title         = {{PACR}: Physics-Aware Constraint Regularization for Bridging
+                   the Planning-to-Execution Gap in End-to-End Autonomous Driving},
+  author        = {Liang, Zhuding and Yan, Tianyi and Gui, Xingtai and Wang, Jikai
+                   and Gong, Jiahao and Tan, Feiyang and Xu, Cheng-zhong and Shen, Jianbing},
+  year          = {2026},
+  eprint        = {2612.03194},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2612.03194}
 }</code></pre>
   </section>
 </main>
